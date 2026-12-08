@@ -1,3 +1,5 @@
+import type { TechLogoKey } from '../components/TechLogoIcon';
+
 export interface NavItem {
   id: string;
   label: string;
@@ -54,6 +56,15 @@ export interface StackItem {
   name: string;
   category: Exclude<StackCategory, 'All'>;
   context: string;
+}
+
+export interface TechBallItem {
+  id: string;
+  name: string;
+  logo: TechLogoKey;
+  category: Exclude<StackCategory, 'All'>;
+  context: string;
+  sizeWeight: number; // 0.85..1.18 relative radius multiplier
 }
 
 export interface ExperienceItem {
@@ -120,6 +131,7 @@ export interface PortfolioData {
   achievements: AchievementItem[];
   stackCategories: StackCategory[];
   stackItems: StackItem[];
+  techBalls: TechBallItem[];
   marqueeRows: {
     top: string[];
     bottom: string[];
@@ -423,6 +435,31 @@ export const PORTFOLIO_DATA: PortfolioData = {
       category: 'Cloud & Data',
       context: 'Automated checks, SSH environments & Agile code reviews',
     },
+  ],
+  techBalls: [
+    { id: 'ts', name: 'TypeScript', logo: 'typescript', category: 'Frontend & Motion', context: 'Strict type contracts across UI & APIs', sizeWeight: 1.12 },
+    { id: 'js', name: 'JavaScript', logo: 'javascript', category: 'Frontend & Motion', context: 'Async browser runtimes & DOM engines', sizeWeight: 1.0 },
+    { id: 'react', name: 'React.js', logo: 'react', category: 'Frontend & Motion', context: 'Composable component & hook architectures', sizeWeight: 1.16 },
+    { id: 'tw', name: 'Tailwind CSS', logo: 'tailwind', category: 'Frontend & Motion', context: 'Tokenized responsive design systems', sizeWeight: 1.04 },
+    { id: 'html', name: 'HTML5 / CSS3', logo: 'html5', category: 'Frontend & Motion', context: 'Semantic markup, Canvas 2D & GPU CSS', sizeWeight: 0.94 },
+    { id: 'gsap', name: 'GSAP', logo: 'gsap', category: 'Frontend & Motion', context: 'ScrollTrigger & timeline motion choreography', sizeWeight: 1.02 },
+    { id: 'node', name: 'Node.js', logo: 'nodejs', category: 'Backend & Security', context: 'REST APIs, streams & Express services', sizeWeight: 1.1 },
+    { id: 'fastapi', name: 'FastAPI', logo: 'fastapi', category: 'Backend & Security', context: 'Async Python microservice orchestration', sizeWeight: 1.12 },
+    { id: 'flask', name: 'Flask', logo: 'flask', category: 'Backend & Security', context: 'ML inference endpoints & MVC web apps', sizeWeight: 0.96 },
+    { id: 'php', name: 'PHP', logo: 'php', category: 'Backend & Security', context: 'Multi-tenant SaaS RESTful CRUD modules', sizeWeight: 0.98 },
+    { id: 'sec', name: 'JWT / RBAC', logo: 'security', category: 'Backend & Security', context: 'OWASP scope auth & tenant isolation', sizeWeight: 1.06 },
+    { id: 'py', name: 'Python', logo: 'python', category: 'ML / AI & Vision', context: 'CV/NLP pipelines & multithreaded I/O', sizeWeight: 1.16 },
+    { id: 'torch', name: 'PyTorch', logo: 'pytorch', category: 'ML / AI & Vision', context: 'Deep learning training & CNN evaluation', sizeWeight: 1.04 },
+    { id: 'tf', name: 'TensorFlow', logo: 'tensorflow', category: 'ML / AI & Vision', context: 'Neural model architectures & inference', sizeWeight: 1.0 },
+    { id: 'cv', name: 'OpenCV', logo: 'opencv', category: 'ML / AI & Vision', context: 'Contour segmentation & YOLOv8 edge vision', sizeWeight: 1.08 },
+    { id: 'cpp', name: 'C / C++', logo: 'cpp', category: 'ML / AI & Vision', context: '132+ LeetCode DSA & systems foundations', sizeWeight: 0.94 },
+    { id: 'mongo', name: 'MongoDB', logo: 'mongodb', category: 'Cloud & Data', context: 'Multi-tenant collections & quota schemas', sizeWeight: 1.08 },
+    { id: 'pg', name: 'PostgreSQL', logo: 'postgresql', category: 'Cloud & Data', context: 'Relational modeling & SQL optimization', sizeWeight: 1.04 },
+    { id: 'sql', name: 'MySQL', logo: 'mysql', category: 'Cloud & Data', context: 'Indexed queries & transactional schemas', sizeWeight: 0.92 },
+    { id: 'docker', name: 'Docker', logo: 'docker', category: 'Cloud & Data', context: 'Reproducible containerized deployments', sizeWeight: 1.08 },
+    { id: 'aws', name: 'AWS', logo: 'aws', category: 'Cloud & Data', context: 'Cloud hosting, storage & service ops', sizeWeight: 1.02 },
+    { id: 'git', name: 'Git & CI', logo: 'git', category: 'Cloud & Data', context: 'Branch workflows & automated checks', sizeWeight: 0.96 },
+    { id: 'linux', name: 'Linux', logo: 'linux', category: 'Cloud & Data', context: 'Shell tooling, processes & servers', sizeWeight: 0.94 },
   ],
   marqueeRows: {
     top: [
