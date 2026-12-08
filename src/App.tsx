@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
+import { AllProjectsPage } from './components/AllProjectsPage';
 import { AppScreenPreview } from './components/AppScreenPreview';
 import { ApproachSection } from './components/ApproachSection';
 import { ContactSection } from './components/ContactSection';
@@ -18,13 +19,14 @@ import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 
 gsap.registerPlugin(ScrollTrigger);
 
-type ViewMode = 'portfolio' | 'section' | 'app';
+type ViewMode = 'portfolio' | 'section' | 'app' | 'projects';
 
 function readViewModeFromUrl(): ViewMode {
   if (typeof window === 'undefined') return 'portfolio';
   const param = new URLSearchParams(window.location.search).get('view');
   if (param === 'section') return 'section';
   if (param === 'app') return 'app';
+  if (param === 'projects') return 'projects';
   return 'portfolio';
 }
 
@@ -32,6 +34,7 @@ const VIEW_LABELS: Record<ViewMode, string> = {
   portfolio: 'Portfolio',
   section: 'Verified Proof',
   app: 'Ops Console',
+  projects: 'Projects',
 };
 
 export function App() {
@@ -100,8 +103,8 @@ export function App() {
       }
 
       const isMobile = window.matchMedia('(max-width: 767px)').matches;
-      const swapDelay = isMobile ? 220 : 300;
-      const endDelay = isMobile ? 640 : 880;
+      const swapDelay = isMobile ? 600 : 720;
+      const endDelay = isMobile ? 2200 : 2600;
 
       setCurtainState({ active: true, label: VIEW_LABELS[nextMode] });
 
@@ -156,6 +159,8 @@ export function App() {
     const lenis = lenisRef.current;
     if (viewMode === 'portfolio' && selectedProject) {
       lenis?.stop();
+      document.body.style.overflow = 'hidden';
+    } else if (selectedProject) {
       document.body.style.overflow = 'hidden';
     } else {
       lenis?.start();
@@ -247,6 +252,14 @@ export function App() {
         </main>
       ) : viewMode === 'app' ? (
         <AppScreenPreview onBackToPortfolio={() => switchViewMode('portfolio')} />
+      ) : viewMode === 'projects' ? (
+        <>
+          <AllProjectsPage
+            onBackToHome={() => switchViewMode('portfolio')}
+            onSelectProject={setSelectedProject}
+          />
+          <ProjectDrawer project={selectedProject} onClose={closeDrawer} />
+        </>
       ) : (
         <div className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)]">
           <a
@@ -279,7 +292,11 @@ export function App() {
             />
 
             <ApproachSection />
-            <WorkSection onSelectProject={setSelectedProject} />
+            <WorkSection
+              onSelectProject={setSelectedProject}
+              onSeeAllProjects={() => switchViewMode('projects')}
+              onHireMe={() => navigateToSection('contact')}
+            />
             <StackSection />
           </main>
 

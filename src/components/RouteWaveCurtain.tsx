@@ -1,13 +1,13 @@
+import { ContactWaveCanvas } from './ContactWaveCanvas';
+
 interface RouteWaveCurtainProps {
   active: boolean;
   label: string;
 }
 
-const WAVE_COLUMNS = 22;
-
 /**
- * Full-screen dark halftone sine-wave transition overlay (transform + opacity only)
- * triggered when navigating between Portfolio, Standalone Proof Section, and Ops Console.
+ * Full-screen dark radial blast transition overlay showing rising uppercase heading
+ * and the exact variable-amplitude dot sine wave below it.
  */
 export function RouteWaveCurtain({ active, label }: RouteWaveCurtainProps) {
   if (!active) return null;
@@ -15,31 +15,16 @@ export function RouteWaveCurtain({ active, label }: RouteWaveCurtainProps) {
   return (
     <div
       aria-hidden="true"
-      className="route-curtain-panel pointer-events-none fixed inset-0 z-[100] flex flex-col justify-center bg-[#0F0F0F] px-6 text-[#FAFAF8] sm:px-12"
+      className="route-curtain-panel pointer-events-none fixed inset-0 z-[100] flex flex-col justify-center bg-[#0F0F0F] text-[#FAFAF8]"
     >
-      <div className="mx-auto w-full max-w-[1380px]">
-        <p className="route-curtain-title font-display text-[clamp(2.25rem,6vw,5rem)] font-bold tracking-[-0.04em] text-[#FAFAF8]">
-          {label}
+      <div className="mx-auto w-full max-w-[1380px] px-6 sm:px-10">
+        <p className="route-curtain-title font-display text-[clamp(2.6rem,7.2vw,6.2rem)] font-bold tracking-[-0.045em] text-[#FAFAF8]">
+          {label.toUpperCase()}
         </p>
+      </div>
 
-        {/* Animated multi-row halftone sine-wave ribbon */}
-        <div className="mt-6 flex items-center justify-between gap-1.5 sm:gap-2.5">
-          {Array.from({ length: WAVE_COLUMNS }).map((_, colIdx) => (
-            <div key={colIdx} className="flex flex-col items-center gap-1.5">
-              {[0, 1, 2].map((rowIdx) => (
-                <span
-                  key={rowIdx}
-                  className="halftone-wave-dot block rounded-full bg-[#FAFAF8]"
-                  style={{
-                    width: rowIdx === 1 ? '8px' : '5px',
-                    height: rowIdx === 1 ? '8px' : '5px',
-                    animationDelay: `${colIdx * 42 + rowIdx * 70}ms`,
-                  }}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
+      <div className="route-curtain-title mt-4 w-full sm:mt-6">
+        <ContactWaveCanvas />
       </div>
     </div>
   );

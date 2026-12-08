@@ -5,29 +5,30 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 interface ProjectVisualProps {
   kind: ProjectVisualKind;
   isHovered: boolean;
+  className?: string;
 }
 
-export function ProjectVisual({ kind, isHovered }: ProjectVisualProps) {
+export function ProjectVisual({ kind, isHovered, className = 'h-48' }: ProjectVisualProps) {
   switch (kind) {
     case 'node-graph':
-      return <NodeGraphPreview isHovered={isHovered} />;
+      return <NodeGraphPreview isHovered={isHovered} className={className} />;
     case 'telemetry':
-      return <TelemetryPreview isHovered={isHovered} />;
+      return <TelemetryPreview isHovered={isHovered} className={className} />;
     case 'halftone-grid':
-      return <HalftoneGridPreview isHovered={isHovered} />;
+      return <HalftoneGridPreview isHovered={isHovered} className={className} />;
     case 'cli-pipeline':
-      return <CliPipelinePreview isHovered={isHovered} />;
+      return <CliPipelinePreview isHovered={isHovered} className={className} />;
   }
 }
 
-function NodeGraphPreview({ isHovered }: { isHovered: boolean }) {
+function NodeGraphPreview({ isHovered, className }: { isHovered: boolean; className: string }) {
   const [activeNode, setActiveNode] = useState<string>('n2');
 
   const nodes = [
-    { id: 'n1', x: 56, y: 64, label: 'AST' },
-    { id: 'n2', x: 162, y: 42, label: 'GRAPH' },
-    { id: 'n3', x: 162, y: 122, label: 'CYCLE' },
-    { id: 'n4', x: 274, y: 82, label: 'TOPO' },
+    { id: 'n1', x: 56, y: 64, label: 'PI CAM' },
+    { id: 'n2', x: 162, y: 42, label: 'YOLOv8' },
+    { id: 'n3', x: 162, y: 122, label: 'BUFFER' },
+    { id: 'n4', x: 274, y: 82, label: '<100MS' },
   ];
 
   const edges: Array<[string, string]> = [
@@ -40,17 +41,17 @@ function NodeGraphPreview({ isHovered }: { isHovered: boolean }) {
   const getNode = (id: string) => nodes.find((n) => n.id === id)!;
 
   return (
-    <div className="relative h-48 w-full overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-paper)] p-3">
-      <div className="mb-1 flex items-center justify-between">
+    <div className={`relative flex w-full flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 ${className}`}>
+      <div className="mb-2 flex items-center justify-between">
         <span className="font-mono-label text-[10px] text-[var(--color-muted)]">
-          DAG TOPOLOGY // 4 NODES
+          EDGE CV // RASPBERRY PI + YOLOv8
         </span>
         <span className="font-mono-label text-[10px] text-[var(--color-ink)]">
-          ACTIVE: {getNode(activeNode).label}
+          95% ACC · {getNode(activeNode).label}
         </span>
       </div>
 
-      <svg viewBox="0 0 330 160" className="h-[146px] w-full" aria-hidden="true">
+      <svg viewBox="0 0 330 160" className="min-h-0 flex-1 w-full" aria-hidden="true">
         {edges.map(([fromId, toId]) => {
           const a = getNode(fromId);
           const b = getNode(toId);
@@ -107,7 +108,7 @@ function NodeGraphPreview({ isHovered }: { isHovered: boolean }) {
   );
 }
 
-function TelemetryPreview({ isHovered }: { isHovered: boolean }) {
+function TelemetryPreview({ isHovered, className }: { isHovered: boolean; className: string }) {
   const samples = [18, 22, 19, 25, 21, 34, 28, 23, 20, 46, 31, 24, 19, 22];
   const [scrubIndex, setScrubIndex] = useState<number>(9);
 
@@ -130,23 +131,23 @@ function TelemetryPreview({ isHovered }: { isHovered: boolean }) {
 
   return (
     <div
-      className="relative h-48 w-full overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-paper)] p-3"
+      className={`relative flex w-full flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[#0F0F0F] p-4 text-[#FAFAF8] ${className}`}
       onPointerMove={(e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
         setScrubIndex(Math.round(ratio * (samples.length - 1)));
       }}
     >
-      <div className="mb-1 flex items-center justify-between">
-        <span className="font-mono-label text-[10px] text-[var(--color-muted)]">
-          PERCENTILE STREAM // P95 WINDOW
+      <div className="mb-2 flex items-center justify-between">
+        <span className="font-mono-label text-[10px] text-[#B8B8B2]">
+          FASTAPI // 4-API ORCHESTRATOR
         </span>
-        <span className="font-mono-label text-[10px] text-[var(--color-ink)]">
-          SAMPLE #{scrubIndex + 1}: {activePoint.val}ms
+        <span className="font-mono-label text-[10px] text-[#FAFAF8]">
+          500+ USERS · {activePoint.val * 10}ms
         </span>
       </div>
 
-      <svg viewBox={`0 0 ${width} ${height}`} className="h-[144px] w-full" aria-hidden="true">
+      <svg viewBox={`0 0 ${width} ${height}`} className="min-h-0 flex-1 w-full" aria-hidden="true">
         {[0.25, 0.5, 0.75].map((step) => {
           const y = 16 + step * (height - 32);
           return (
@@ -156,17 +157,17 @@ function TelemetryPreview({ isHovered }: { isHovered: boolean }) {
               y1={y}
               x2={width - 14}
               y2={y}
-              stroke="rgba(15,15,15,0.08)"
+              stroke="rgba(255,255,255,0.12)"
               strokeDasharray="3 3"
             />
           );
         })}
 
-        <path d={areaPath} fill={isHovered ? 'rgba(15,15,15,0.09)' : 'rgba(15,15,15,0.05)'} />
+        <path d={areaPath} fill={isHovered ? 'rgba(250,250,248,0.18)' : 'rgba(250,250,248,0.09)'} />
         <polyline
           points={polyline}
           fill="none"
-          stroke="#0F0F0F"
+          stroke="#FAFAF8"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -177,15 +178,15 @@ function TelemetryPreview({ isHovered }: { isHovered: boolean }) {
           y1="14"
           x2={activePoint.x}
           y2={height - 16}
-          stroke="rgba(15,15,15,0.35)"
+          stroke="rgba(250,250,248,0.45)"
           strokeDasharray="2 2"
         />
         <circle
           cx={activePoint.x}
           cy={activePoint.y}
           r="4.5"
-          fill="#FAFAF8"
-          stroke="#0F0F0F"
+          fill="#0F0F0F"
+          stroke="#FAFAF8"
           strokeWidth="2"
         />
       </svg>
@@ -193,7 +194,7 @@ function TelemetryPreview({ isHovered }: { isHovered: boolean }) {
   );
 }
 
-function HalftoneGridPreview({ isHovered }: { isHovered: boolean }) {
+function HalftoneGridPreview({ isHovered, className }: { isHovered: boolean; className: string }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -306,43 +307,43 @@ function HalftoneGridPreview({ isHovered }: { isHovered: boolean }) {
   }, [prefersReducedMotion]);
 
   return (
-    <div className="relative h-48 w-full overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-paper)] p-3">
-      <div className="mb-1 flex items-center justify-between">
+    <div className={`relative flex w-full flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 ${className}`}>
+      <div className="mb-2 flex items-center justify-between">
         <span className="font-mono-label text-[10px] text-[var(--color-muted)]">
-          SHADER MATRIX // 2D WAVE
+          OPENCV + CNN // SYMPY ENGINE
         </span>
         <span className="font-mono-label text-[10px] text-[var(--color-ink)]">
-          {isHovered ? 'BOOST 2.5x' : 'IDLE 60FPS'}
+          {isHovered ? '89% CLS · 85% SEG' : 'VISION READY'}
         </span>
       </div>
-      <div ref={wrapRef} className="h-[144px] w-full overflow-hidden rounded-lg">
+      <div ref={wrapRef} className="min-h-0 flex-1 w-full overflow-hidden rounded-lg">
         <canvas ref={canvasRef} className="block h-full w-full" aria-hidden="true" />
       </div>
     </div>
   );
 }
 
-function CliPipelinePreview({ isHovered }: { isHovered: boolean }) {
-  const [selectedStage, setSelectedStage] = useState<number>(2);
+function CliPipelinePreview({ isHovered, className }: { isHovered: boolean; className: string }) {
+  const [selectedStage, setSelectedStage] = useState<number>(1);
 
   const stages = [
-    { name: 'hash:inputs', state: 'CACHED', duration: '12ms' },
-    { name: 'tsc --noEmit', state: 'PASS', duration: '410ms' },
-    { name: 'vite build', state: 'ACTIVE', duration: '680ms' },
+    { name: 'jwt.verifyScope()', state: 'OWASP', duration: '10–12 APIs' },
+    { name: 'tenant.enforceQuota()', state: 'ISOLATED', duration: '20+ ROUTES' },
+    { name: 'mongo.commitCrud()', state: 'SOLID', duration: 'ENTERPRISE' },
   ];
 
   return (
-    <div className="relative flex h-48 w-full flex-col justify-between overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-paper)] p-3">
-      <div className="flex items-center justify-between">
-        <span className="font-mono-label text-[10px] text-[var(--color-muted)]">
-          DAG PIPELINE // SHA-256 CACHE
+    <div className={`relative flex w-full flex-col justify-between overflow-hidden rounded-xl border border-[var(--color-border)] bg-[#E4E3DE] p-4 ${className}`}>
+      <div className="mb-2 flex items-center justify-between">
+        <span className="font-mono-label text-[10px] text-[var(--color-ink-soft)]">
+          DIGIFLUTE // MULTI-TENANT RBAC
         </span>
         <span className="font-mono-label text-[10px] text-[var(--color-ink)]">
-          {isHovered ? 'PARALLEL x3' : 'READY'}
+          {isHovered ? '20+ SCOPED' : 'PHP + MONGO'}
         </span>
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-1 flex-col justify-center gap-2">
         {stages.map((stage, index) => {
           const active = selectedStage === index;
           return (

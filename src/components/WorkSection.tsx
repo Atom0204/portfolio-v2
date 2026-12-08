@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight } from 'lucide-react';
 import { PORTFOLIO_DATA, type Project } from '../data/portfolio';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { ProjectVisual } from './ProjectVisual';
@@ -10,19 +9,24 @@ gsap.registerPlugin(ScrollTrigger);
 
 interface WorkSectionProps {
   onSelectProject: (project: Project) => void;
+  onSeeAllProjects?: () => void;
+  onHireMe?: () => void;
 }
 
-export function WorkSection({ onSelectProject }: WorkSectionProps) {
-  const { projects } = PORTFOLIO_DATA;
+export function WorkSection({
+  onSelectProject,
+  onSeeAllProjects,
+  onHireMe,
+}: WorkSectionProps) {
+  const featuredProjects = PORTFOLIO_DATA.projects.slice(0, 3);
   const sectionRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
+
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [cardTilt, setCardTilt] = useState<{
+  const [cursorBadge, setCursorBadge] = useState<{
     id: string;
-    rx: number;
-    ry: number;
-    sx: number;
-    sy: number;
+    x: number;
+    y: number;
   } | null>(null);
 
   useEffect(() => {
@@ -56,7 +60,7 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
       if (cards.length) {
         gsap.fromTo(
           cards,
-          { clipPath: 'inset(0 0 18% 0)', y: isMobile ? 14 : 26, opacity: 0 },
+          { clipPath: 'inset(0 0 16% 0)', y: isMobile ? 14 : 26, opacity: 0 },
           {
             clipPath: 'inset(0 0 0% 0)',
             y: 0,
@@ -78,23 +82,20 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
     return () => ctx.revert();
   }, [prefersReducedMotion]);
 
-  const handleCardPointerMove = (
-    id: string,
-    e: React.PointerEvent<HTMLButtonElement>
-  ) => {
-    if (prefersReducedMotion || e.pointerType !== 'mouse') return;
-    if (window.matchMedia('(pointer: coarse)').matches) return;
+  // Varying editorial visual heights across the 3 featured columns (tall -> medium -> compact)
+  const heightClasses = [
+    'h-[260px] sm:h-[320px] md:h-[340px] lg:h-[400px]',
+    'h-[240px] sm:h-[280px] md:h-[285px] lg:h-[320px]',
+    'h-[220px] sm:h-[240px] md:h-[220px] lg:h-[245px]',
+  ];
 
+  const handleVisualMove = (id: string, e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-
-    setCardTilt({
+    setCursorBadge({
       id,
-      rx: -ny * 4.5,
-      ry: nx * 5,
-      sx: nx * 36,
-      sy: ny * 24,
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
     });
   };
 
@@ -105,30 +106,22 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
       className="border-t border-[var(--color-border)] bg-[var(--color-paper)] px-4 py-16 sm:px-6 sm:py-20 lg:px-10 lg:py-28"
     >
       <div className="mx-auto max-w-[1380px]">
-        {/* Section Header */}
-        <div className="work-header-reveal flex flex-col justify-between gap-6 border-b border-[var(--color-border)] pb-8 md:flex-row md:items-end">
-          <div>
-            <span className="font-mono-label text-xs font-medium text-[var(--color-muted)]">
-              03 // SELECTED WORK
-            </span>
-            <h2 className="font-display mt-3 text-[clamp(2rem,4vw,3.4rem)] font-bold leading-[1.02] text-[var(--color-ink)]">
-              Builds &amp;{' '}
-              <em className="font-semibold italic tracking-[-0.04em]">systems</em> in
-              motion.
-            </h2>
-          </div>
+        {/* Section Header matching editorial reference */}
+        <div className="work-header-reveal flex flex-col justify-between gap-6 pb-8 md:flex-row md:items-start">
+          <span className="font-mono-label text-[11px] font-medium tracking-[0.14em] text-[var(--color-muted)]">
+            OUR WORK
+          </span>
 
-          <p className="max-w-md text-[15px] leading-relaxed text-[var(--color-ink-soft)]">
-            Production internship APIs, hackathon-winning edge vision, and full-stack ML
-            services. Select any card to inspect architecture notes and verified metrics.
-          </p>
+          <h2 className="font-display max-w-xl text-left text-[clamp(2rem,3.8vw,3.3rem)] font-medium leading-[1.04] tracking-[-0.03em] text-[var(--color-ink)] md:text-right">
+            Selected work and ongoing builds
+          </h2>
         </div>
 
-        {/* 2-Column Project Card Grid */}
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
-          {projects.map((project) => {
+        {/* 3-Column Open Asymmetric Gallery */}
+        <div className="mt-6 grid grid-cols-1 items-start gap-8 md:grid-cols-3 lg:gap-9">
+          {featuredProjects.map((project, idx) => {
             const isHovered = hoveredId === project.id;
-            const activeTilt = cardTilt?.id === project.id ? cardTilt : null;
+            const badgePos = cursorBadge?.id === project.id ? cursorBadge : null;
             return (
               <button
                 key={project.id}
@@ -137,93 +130,93 @@ export function WorkSection({ onSelectProject }: WorkSectionProps) {
                 onMouseEnter={() => setHoveredId(project.id)}
                 onMouseLeave={() => {
                   setHoveredId(null);
-                  setCardTilt(null);
+                  setCursorBadge(null);
                 }}
-                onPointerMove={(e) => handleCardPointerMove(project.id, e)}
                 onFocus={() => setHoveredId(project.id)}
                 onBlur={() => {
                   setHoveredId(null);
-                  setCardTilt(null);
+                  setCursorBadge(null);
                 }}
-                style={
-                  activeTilt && !prefersReducedMotion
-                    ? {
-                        transform: `perspective(1000px) rotateX(${activeTilt.rx.toFixed(2)}deg) rotateY(${activeTilt.ry.toFixed(2)}deg) translate3d(0, -4px, 0)`,
-                      }
-                    : undefined
-                }
-                className="work-card-reveal group relative flex w-full cursor-pointer flex-col justify-between overflow-hidden rounded-[22px] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 text-left transition-[border-color,transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-[var(--color-border-strong)] hover:shadow-[0_20px_48px_-28px_rgba(15,15,15,0.22)] motion-reduce:transition-none sm:p-7"
+                className="work-card-reveal group flex w-full cursor-pointer flex-col text-left focus-visible:outline-offset-4"
               >
-                {/* GPU-composited cursor-follow sheen overlay */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:hidden"
-                  style={{
-                    background:
-                      'radial-gradient(320px circle at 50% 35%, rgba(255,255,255,0.45), transparent 72%)',
-                    transform: activeTilt
-                      ? `translate3d(${activeTilt.sx.toFixed(1)}px, ${activeTilt.sy.toFixed(1)}px, 0)`
-                      : 'translate3d(0, 0, 0)',
-                  }}
-                />
-                <div>
-                  {/* Card Meta Row */}
-                  <div className="mb-4 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono-label rounded-full bg-[var(--color-paper)] px-2.5 py-1 text-[11px] font-medium text-[var(--color-ink)] border border-[var(--color-border)]">
-                        {project.index}
-                      </span>
-                      <span className="font-mono-label text-[11px] text-[var(--color-muted)]">
-                        {project.category}
-                      </span>
-                    </div>
+                {/* Visual Frame with Cursor-Following "View project" Pill */}
+                <div
+                  onPointerMove={(e) => handleVisualMove(project.id, e)}
+                  className={`relative w-full overflow-hidden rounded-xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 motion-reduce:transition-none ${heightClasses[idx] ?? 'h-[260px]'}`}
+                >
+                  <ProjectVisual
+                    kind={project.visualKind}
+                    isHovered={isHovered}
+                    className="h-full"
+                  />
 
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-paper)] text-[var(--color-ink)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:bg-[var(--color-ink)] group-hover:text-[var(--color-paper)]">
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                  </div>
-
-                  {/* Interactive Coded SVG / Canvas Micro-Preview */}
-                  <ProjectVisual kind={project.visualKind} isHovered={isHovered} />
-
-                  {/* Title & Summary */}
-                  <div className="mt-5">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <h3 className="font-display text-2xl font-bold text-[var(--color-ink)]">
-                        {project.title}
-                      </h3>
-                      <span className="font-mono-label text-xs text-[var(--color-muted)]">
-                        {project.year}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-sm font-medium text-[var(--color-ink-soft)]">
-                      {project.subtitle}
-                    </p>
-                    <p className="mt-3 text-sm leading-relaxed text-[var(--color-muted)]">
-                      {project.summary}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Stack Tags & Drawer Cue */}
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4">
-                  <div className="flex flex-wrap gap-1.5">
-                    {project.stack.slice(0, 3).map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full bg-[var(--color-pill)] px-2.5 py-1 text-[11px] font-medium text-[var(--color-ink-soft)]"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <span className="font-mono-label text-[11px] font-medium text-[var(--color-ink)]">
-                    Inspect architecture →
+                  {/* Rounded Pill Badge: "View project" */}
+                  <span
+                    aria-hidden="true"
+                    style={
+                      badgePos && !prefersReducedMotion
+                        ? {
+                            left: 0,
+                            top: 0,
+                            transform: `translate3d(${Math.max(12, badgePos.x - 54)}px, ${Math.max(12, badgePos.y - 18)}px, 0)`,
+                          }
+                        : undefined
+                    }
+                    className={`pointer-events-none absolute rounded-full border border-[var(--color-border)] bg-[#FAFAF8] px-4 py-1.5 text-xs font-medium text-[#0F0F0F] shadow-[0_10px_28px_rgba(15,15,15,0.18)] transition-opacity duration-200 ${
+                      badgePos ? '' : 'right-4 bottom-4'
+                    } ${isHovered ? 'opacity-100' : 'opacity-0'}`}
+                  >
+                    View project
                   </span>
                 </div>
+
+                {/* Clean Editorial Title + Summary below */}
+                <h3 className="font-display mt-5 text-xl font-medium tracking-[-0.02em] text-[var(--color-ink)] sm:text-2xl">
+                  {project.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--color-muted)]">
+                  {project.summary}
+                </p>
               </button>
             );
           })}
+        </div>
+
+        {/* Centered Action Pills: "See all projects" + "Hire me" */}
+        <div className="mt-14 flex flex-wrap items-center justify-center gap-3 sm:mt-16">
+          {onSeeAllProjects ? (
+            <button
+              type="button"
+              onClick={onSeeAllProjects}
+              className="cursor-pointer rounded-full bg-[var(--color-ink)] px-6 py-3 text-sm font-medium text-[var(--color-paper)] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[#2E2E2B] active:translate-y-0"
+            >
+              See all projects
+            </button>
+          ) : (
+            <a
+              href="?view=projects"
+              className="rounded-full bg-[var(--color-ink)] px-6 py-3 text-sm font-medium text-[var(--color-paper)] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[#2E2E2B]"
+            >
+              See all projects
+            </a>
+          )}
+
+          {onHireMe ? (
+            <button
+              type="button"
+              onClick={onHireMe}
+              className="cursor-pointer rounded-full border border-[var(--color-ink)] bg-transparent px-6 py-3 text-sm font-medium text-[var(--color-ink)] transition-colors duration-200 hover:bg-[var(--color-ink)] hover:text-[var(--color-paper)]"
+            >
+              Hire me
+            </button>
+          ) : (
+            <a
+              href="#contact"
+              className="rounded-full border border-[var(--color-ink)] bg-transparent px-6 py-3 text-sm font-medium text-[var(--color-ink)] transition-colors duration-200 hover:bg-[var(--color-ink)] hover:text-[var(--color-paper)]"
+            >
+              Hire me
+            </a>
+          )}
         </div>
       </div>
     </section>

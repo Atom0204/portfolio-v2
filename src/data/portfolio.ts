@@ -18,12 +18,20 @@ export type ProjectVisualKind =
   | 'halftone-grid'
   | 'cli-pipeline';
 
+export type ProjectFilterGroup =
+  | 'All'
+  | 'Edge & IoT'
+  | 'Full-Stack'
+  | 'Backend & SaaS'
+  | 'AI & ML';
+
 export interface Project {
   id: string;
   index: string;
   title: string;
   subtitle: string;
   category: string;
+  filterGroup: Exclude<ProjectFilterGroup, 'All'>;
   year: string;
   visualKind: ProjectVisualKind;
   summary: string;
@@ -98,6 +106,7 @@ export interface PortfolioData {
   };
   navItems: NavItem[];
   principles: Principle[];
+  projectFilterCategories: ProjectFilterGroup[];
   projects: Project[];
   experience: ExperienceItem;
   education: {
@@ -186,6 +195,13 @@ export const PORTFOLIO_DATA: PortfolioData = {
         'I pair modular MVC/service architecture with unit tests, health-check endpoints, and accessible UI states for loading, empty, and error flows.',
     },
   ],
+  projectFilterCategories: [
+    'All',
+    'Edge & IoT',
+    'Full-Stack',
+    'Backend & SaaS',
+    'AI & ML',
+  ],
   projects: [
     {
       id: 'sahyatri',
@@ -193,6 +209,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       title: 'SAHYATRI',
       subtitle: 'Real-Time IoT & Computer Vision Monitoring System',
       category: 'Edge CV & IoT · BitBox 5.0 Winner',
+      filterGroup: 'Edge & IoT',
       year: '2025',
       visualKind: 'node-graph',
       summary:
@@ -214,6 +231,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       title: 'Nutri-Vision',
       subtitle: 'Full-Stack Multi-Modal Nutrition Analysis Platform',
       category: 'Microservices & NLP · 500+ Users',
+      filterGroup: 'Full-Stack',
       year: '2025',
       visualKind: 'telemetry',
       summary:
@@ -235,6 +253,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       title: 'DigiFlute Tenant APIs',
       subtitle: 'Multi-Tenant SaaS Backend & OWASP RBAC Layer',
       category: 'Backend Internship · PHP + MongoDB',
+      filterGroup: 'Backend & SaaS',
       year: '2026',
       visualKind: 'cli-pipeline',
       summary:
@@ -256,6 +275,7 @@ export const PORTFOLIO_DATA: PortfolioData = {
       title: 'AI Math Expression Solver',
       subtitle: 'Handwritten Vision Segmentation & Symbolic Engine',
       category: 'Computer Vision & CNN · Flask + SymPy',
+      filterGroup: 'AI & ML',
       year: '2025',
       visualKind: 'halftone-grid',
       summary:
