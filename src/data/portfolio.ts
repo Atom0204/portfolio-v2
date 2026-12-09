@@ -153,7 +153,7 @@ export interface PortfolioData {
 
 export const PORTFOLIO_DATA: PortfolioData = {
   profile: {
-    brand: 'SHIVAM.DEV',
+    brand: 'SHIVAM',
     name: 'Shivam Kashyap',
     role: 'Software Developer · Backend, Full-Stack & AI/ML',
     universityLine: 'JIIT Noida · B.Tech ECE (2023–2027) · CGPA 8.5/10.0',

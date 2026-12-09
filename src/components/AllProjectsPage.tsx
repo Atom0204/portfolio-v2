@@ -5,6 +5,7 @@ import {
   type Project,
   type ProjectFilterGroup,
 } from '../data/portfolio';
+import FluidGlass from './FluidGlass';
 import { ProjectVisual } from './ProjectVisual';
 
 interface AllProjectsPageProps {
@@ -167,7 +168,7 @@ export function AllProjectsPage({
         </div>
       </main>
 
-      {/* Clean Footer matching reference with giant brand wordmark */}
+      {/* Clean Footer with ALWAYS BUILDING + FluidGlass hover refraction */}
       <footer className="mx-auto max-w-[1380px] border-t border-[var(--color-border)] px-4 pt-8 pb-6 sm:px-6 lg:px-10">
         <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--color-muted)]">
           <span>© 2026 {profile.brand}</span>
@@ -182,13 +183,29 @@ export function AllProjectsPage({
           </button>
         </div>
 
-        <div className="mt-8 overflow-hidden">
-          <p
-            aria-hidden="true"
-            className="font-display select-none text-center text-[clamp(3.2rem,14vw,12rem)] font-bold leading-[0.84] tracking-[-0.055em] text-[var(--color-ink)]"
-          >
-            {profile.brand}
-          </p>
+        <div className="relative mt-6 h-[220px] w-full sm:h-[280px] lg:h-[320px]">
+          <FluidGlass
+            text="ALWAYS BUILDING"
+            shape="torus"
+            size={260}
+            refraction={1}
+            dispersion={0.35}
+            interaction="follow"
+            frost={0}
+            color="#ffffff"
+            tint={0}
+            reflection={1}
+            shadow={0.5}
+            elevation={0.4}
+            smoothness={0.5}
+            wobble={0.5}
+            spin={0.3}
+            idle
+            morphOnClick
+            intro
+            backgroundColor="#FAFAF8"
+            textColor="#0F0F0F"
+          />
         </div>
       </footer>
     </div>

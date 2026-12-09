@@ -27,7 +27,7 @@ Populated with **Shivam Kashyap's** verified details from the uploaded resume PD
 
 ### C. "One App Screen" Brief (`http://localhost:5173/?view=app`)
 - **Component**: [AppScreenPreview.tsx](file:///c:/Users/shiva/Desktop/PORTFOLIO/src/components/AppScreenPreview.tsx).
-- **Main Task**: **Multi-Service API & Edge Pipeline Monitor (`SHIVAM.DEV // OPS CONSOLE`)** for inspecting real project endpoints, p95 latencies, and health payloads.
+- **Main Task**: **Multi-Service API & Edge Pipeline Monitor (`SHIVAM // OPS CONSOLE`)** for inspecting real project endpoints, p95 latencies, and health payloads.
 - **Primary Action**: **`Run Health Probe`** dark pill button in the top-right bar.
 - **States Implemented**: `live` (realistic timestamps, routes, and JSON health payloads), `loading` (animated skeleton rows + `aria-busy`), `empty` (filter/search empty state with `Reset filters` recovery and coordinated inspector state), and `error` (`503 Upstream Timeout` on Nutritionix demonstrating Nutri-Vision's USDA fallback logic + `Retry Probe`).
 - **Viewport Fit**: Sized to `1440×900` and dynamically scaled via a sized layout wrapper (`transform: scale(...)`) so the entire screen fits cleanly inside the browser window without vertical or horizontal scrollbars.
