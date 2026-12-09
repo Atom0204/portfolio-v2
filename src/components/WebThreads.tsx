@@ -37,9 +37,9 @@ function hexToRgb(hex: string): [number, number, number] {
   const full =
     clean.length === 3
       ? clean
-          .split('')
-          .map((c) => c + c)
-          .join('')
+        .split('')
+        .map((c) => c + c)
+        .join('')
       : clean;
   const num = Number.parseInt(full, 16);
   if (Number.isNaN(num)) return [255, 255, 255];
@@ -194,7 +194,7 @@ export default function WebThreads({
       const count = Math.max(1, Math.min(24, threadCount));
       const segments = Math.max(110, Math.min(220, Math.floor(width / 6)));
       const introProgress =
-        intro && !prefersReducedMotion ? Math.min(1, introElapsedRef.current / 2.35) : 1;
+        intro && !prefersReducedMotion ? Math.min(1, introElapsedRef.current / 1.35) : 1;
       const introEased = 1 - Math.pow(1 - introProgress, 3);
       const centerY = height * position;
       // Wide vertical reach so strands flare far apart toward left/right edges while pinching at center
@@ -231,7 +231,7 @@ export default function WebThreads({
           const wave =
             Math.sin(u * Math.PI * strandFreq - simTime + phaseOffset) * 0.72 +
             Math.cos(u * Math.PI * (strandFreq * 0.55) - simTime * 0.75 + tIdx * 1.9) *
-              0.28;
+            0.28;
 
           // Wide vertical fan-out between threads as they leave the central pinch
           const laneFan = centeredIdx * flareScale * 0.95 * pinchEnvelope * mirrorSign;

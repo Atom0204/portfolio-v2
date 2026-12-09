@@ -102,8 +102,8 @@ export function App() {
       }
 
       const isMobile = window.matchMedia('(max-width: 767px)').matches;
-      const swapDelay = isMobile ? 760 : 900;
-      const endDelay = isMobile ? 3700 : 4100;
+      const swapDelay = isMobile ? 560 : 760;
+      const endDelay = isMobile ? 2700 : 3100;
 
       setCurtainState({ active: true, label: VIEW_LABELS[nextMode] });
 

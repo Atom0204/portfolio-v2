@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import type { ProjectVisualKind } from '../data/portfolio';
-import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 
 interface ProjectVisualProps {
   kind: ProjectVisualKind;
@@ -15,7 +14,7 @@ export function ProjectVisual({ kind, isHovered, className = 'h-48' }: ProjectVi
     case 'telemetry':
       return <TelemetryPreview isHovered={isHovered} className={className} />;
     case 'halftone-grid':
-      return <HalftoneGridPreview isHovered={isHovered} className={className} />;
+      return <MathSolverPreview isHovered={isHovered} className={className} />;
     case 'cli-pipeline':
       return <CliPipelinePreview isHovered={isHovered} className={className} />;
   }
@@ -194,131 +193,112 @@ function TelemetryPreview({ isHovered, className }: { isHovered: boolean; classN
   );
 }
 
-function HalftoneGridPreview({ isHovered, className }: { isHovered: boolean; className: string }) {
-  const wrapRef = useRef<HTMLDivElement | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const prefersReducedMotion = usePrefersReducedMotion();
-  const hoverRef = useRef(isHovered);
-  hoverRef.current = isHovered;
+function MathSolverPreview({ isHovered, className }: { isHovered: boolean; className: string }) {
+  const [activeNode, setActiveNode] = useState<string>('parser');
 
-  useEffect(() => {
-    const wrap = wrapRef.current;
-    const canvas = canvasRef.current;
-    if (!wrap || !canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+  const nodes = [
+    { id: 'input', x: 64, y: 88, label: '"2x + 3 = 11"', caption: 'PLAIN ENGLISH' },
+    { id: 'parser', x: 180, y: 44, label: 'NLP PARSER', caption: '' },
+    { id: 'steps', x: 180, y: 134, label: 'STEPS', caption: '' },
+    { id: 'solved', x: 296, y: 88, label: 'x = 4', caption: 'SOLVED' },
+  ];
 
-    let width = 0;
-    let height = 0;
-    let dpr = 1;
-    let time = 0.6;
-    let rafId = 0;
-    let visible = true;
+  const edges: Array<[string, string]> = [
+    ['input', 'parser'],
+    ['parser', 'solved'],
+    ['input', 'steps'],
+    ['steps', 'solved'],
+  ];
 
-    const render = () => {
-      if (width === 0 || height === 0) return;
-      ctx.fillStyle = '#FAFAF8';
-      ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = '#0F0F0F';
-
-      const step = 14;
-      const cols = Math.max(1, Math.floor((width - 12) / step));
-      const rows = Math.max(1, Math.floor((height - 12) / step));
-      const offsetX = (width - (cols - 1) * step) * 0.5;
-      const offsetY = (height - (rows - 1) * step) * 0.5;
-
-      ctx.beginPath();
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const x = offsetX + c * step;
-          const y = offsetY + r * step;
-          const wave =
-            Math.sin(c * 0.45 + time * 1.4) * Math.cos(r * 0.5 - time * 1.1);
-          const norm = Math.max(0.14, Math.min(0.95, wave * 0.42 + 0.55));
-          const rad = norm * 4.7;
-          ctx.moveTo(x + rad, y);
-          ctx.arc(x, y, rad, 0, Math.PI * 2);
-        }
-      }
-      ctx.fill();
-    };
-
-    const updateSize = () => {
-      const rect = wrap.getBoundingClientRect();
-      const nextWidth = Math.max(1, Math.floor(rect.width));
-      const nextHeight = Math.max(1, Math.floor(rect.height));
-      const nextDpr = Math.min(window.devicePixelRatio || 1, 2);
-
-      if (nextWidth === width && nextHeight === height && nextDpr === dpr) {
-        return;
-      }
-
-      width = nextWidth;
-      height = nextHeight;
-      dpr = nextDpr;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      render();
-    };
-
-    updateSize();
-    const resizeObserver =
-      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateSize) : null;
-    resizeObserver?.observe(wrap);
-
-    if (prefersReducedMotion) {
-      return () => {
-        resizeObserver?.disconnect();
-      };
-    }
-
-    const tick = () => {
-      if (!visible) return;
-      time += hoverRef.current ? 0.045 : 0.014;
-      render();
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const intersectionObserver =
-      typeof IntersectionObserver !== 'undefined'
-        ? new IntersectionObserver(
-            ([entry]) => {
-              visible = entry.isIntersecting;
-              if (visible && !rafId) {
-                rafId = requestAnimationFrame(tick);
-              } else if (!visible && rafId) {
-                cancelAnimationFrame(rafId);
-                rafId = 0;
-              }
-            },
-            { threshold: 0.05 }
-          )
-        : null;
-
-    intersectionObserver?.observe(wrap);
-    rafId = requestAnimationFrame(tick);
-
-    return () => {
-      resizeObserver?.disconnect();
-      intersectionObserver?.disconnect();
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, [prefersReducedMotion]);
+  const getNode = (id: string) => nodes.find((n) => n.id === id)!;
 
   return (
-    <div className={`relative flex w-full flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 ${className}`}>
-      <div className="mb-2 flex items-center justify-between">
-        <span className="font-mono-label text-[10px] text-[var(--color-muted)]">
-          OPENCV + CNN // SYMPY ENGINE
+    <div
+      className={`relative flex w-full flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 ${className}`}
+    >
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <span className="font-mono-label truncate text-[10px] text-[var(--color-muted)]">
+          <span className="text-[#4B6B82]">MATH AI</span> // NLP + SYMPY
         </span>
-        <span className="font-mono-label text-[10px] text-[var(--color-ink)]">
-          {isHovered ? '89% CLS · 85% SEG' : 'VISION READY'}
+        <span className="font-mono-label shrink-0 text-[10px] text-[var(--color-ink)]">
+          STEP-BY-STEP · NL INPUT
         </span>
       </div>
-      <div ref={wrapRef} className="min-h-0 flex-1 w-full overflow-hidden rounded-lg">
-        <canvas ref={canvasRef} className="block h-full w-full" aria-hidden="true" />
-      </div>
+
+      <svg
+        viewBox="0 0 360 176"
+        preserveAspectRatio="xMidYMid meet"
+        className="min-h-0 w-full flex-1"
+        aria-hidden="true"
+      >
+        {edges.map(([fromId, toId]) => {
+          const a = getNode(fromId);
+          const b = getNode(toId);
+          const highlighted =
+            isHovered || activeNode === fromId || activeNode === toId;
+          const startX = a.x === 64 ? a.x + 26 : a.x + 48;
+          const endX = b.x === 296 ? b.x - 26 : b.x - 48;
+          const midX = (startX + endX) / 2;
+          return (
+            <path
+              key={`${fromId}-${toId}`}
+              d={`M ${startX} ${a.y} C ${midX} ${a.y}, ${midX} ${b.y}, ${endX} ${b.y}`}
+              fill="none"
+              stroke={highlighted ? '#0F0F0F' : 'rgba(15,15,15,0.28)'}
+              strokeWidth={highlighted ? 2 : 1.5}
+              strokeDasharray={highlighted ? 'none' : '4 3'}
+            />
+          );
+        })}
+
+        {nodes.map((node) => {
+          const selected = activeNode === node.id;
+          return (
+            <g
+              key={node.id}
+              transform={`translate(${node.x}, ${node.y})`}
+              onMouseEnter={() => setActiveNode(node.id)}
+              className="cursor-pointer"
+            >
+              {node.caption && (
+                <text
+                  x="0"
+                  y="-24"
+                  textAnchor="middle"
+                  fill="#6E6E6A"
+                  fontSize="8.5"
+                  fontFamily="JetBrains Mono, monospace"
+                  fontWeight="500"
+                  letterSpacing="0.8"
+                >
+                  {node.caption}
+                </text>
+              )}
+              <rect
+                x="-48"
+                y="-17"
+                width="96"
+                height="34"
+                rx="17"
+                fill={selected ? '#0F0F0F' : '#F2F1ED'}
+                stroke="#0F0F0F"
+                strokeWidth="1.5"
+              />
+              <text
+                x="0"
+                y="4"
+                textAnchor="middle"
+                fill={selected ? '#FAFAF8' : '#0F0F0F'}
+                fontSize="10"
+                fontFamily="JetBrains Mono, monospace"
+                fontWeight="600"
+              >
+                {node.label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
     </div>
   );
 }
