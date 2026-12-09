@@ -117,7 +117,10 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
       {/* Slide-over Panel */}
       <div
         ref={panelRef}
-        className="relative z-10 flex h-full w-full max-w-2xl flex-col overflow-y-auto border-l border-[var(--color-border)] bg-[var(--color-paper)] p-5 shadow-[-24px_0_64px_-20px_rgba(15,15,15,0.28)] sm:p-8"
+        data-lenis-prevent
+        data-lenis-prevent-wheel
+        data-lenis-prevent-touch
+        className="relative z-10 flex h-full w-full max-w-2xl flex-col overflow-y-auto overscroll-contain border-l border-[var(--color-border)] bg-[var(--color-paper)] p-5 shadow-[-24px_0_64px_-20px_rgba(15,15,15,0.28)] sm:p-8"
       >
         {/* Top Bar */}
         <div className="flex items-center justify-between gap-4 border-b border-[var(--color-border)] pb-4">

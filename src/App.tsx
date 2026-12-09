@@ -4,7 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { AllProjectsPage } from './components/AllProjectsPage';
 import { AppScreenPreview } from './components/AppScreenPreview';
-import { ApproachSection } from './components/ApproachSection';
 import { ContactSection } from './components/ContactSection';
 import { ExperienceProofSection } from './components/ExperienceProofSection';
 import { Hero } from './components/Hero';
@@ -103,8 +102,8 @@ export function App() {
       }
 
       const isMobile = window.matchMedia('(max-width: 767px)').matches;
-      const swapDelay = isMobile ? 600 : 720;
-      const endDelay = isMobile ? 2200 : 2600;
+      const swapDelay = isMobile ? 760 : 900;
+      const endDelay = isMobile ? 3700 : 4100;
 
       setCurtainState({ active: true, label: VIEW_LABELS[nextMode] });
 
@@ -283,15 +282,14 @@ export function App() {
 
             <ExperienceProofSection onOpenAppScreen={() => switchViewMode('app')} />
 
-            {/* Reverse pixel dissolve from dark Proof band back to light Approach surface (00:13-00:15) */}
+            {/* Reverse pixel dissolve from dark Proof band back to light Work paper (00:13-00:15) */}
             <PixelSectionWipe
-              fromColor="var(--color-surface)"
-              toColor="var(--color-surface)"
+              fromColor="var(--color-paper)"
+              toColor="var(--color-paper)"
               tileColor="var(--color-ink)"
               reverse
             />
 
-            <ApproachSection />
             <WorkSection
               onSelectProject={setSelectedProject}
               onSeeAllProjects={() => switchViewMode('projects')}
@@ -300,7 +298,7 @@ export function App() {
             <StackSection />
           </main>
 
-          <ContactSection onSwitchView={switchViewMode} />
+          <ContactSection />
 
           <ProjectDrawer project={selectedProject} onClose={closeDrawer} />
         </div>

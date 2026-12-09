@@ -12,6 +12,7 @@ type ProofTab = 'internship' | 'achievements' | 'education';
 interface ExperienceProofSectionProps {
   onOpenAppScreen?: () => void;
   standalone?: boolean;
+  showConsoleButton?: boolean;
 }
 
 /**
@@ -22,10 +23,16 @@ interface ExperienceProofSectionProps {
 export function ExperienceProofSection({
   onOpenAppScreen,
   standalone = false,
+  showConsoleButton = false,
 }: ExperienceProofSectionProps) {
   const { experience, education, achievements } = PORTFOLIO_DATA;
   const [activeTab, setActiveTab] = useState<ProofTab>('internship');
   const [chromeLit, setChromeLit] = useState(standalone);
+  const [chromeReflect, setChromeReflect] = useState<{ x: number; y: number; active: boolean }>({
+    x: 50,
+    y: 50,
+    active: false,
+  });
   const sectionRef = useRef<HTMLElement | null>(null);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -141,16 +148,45 @@ export function ExperienceProofSection({
       className="contact-band bg-[#0F0F0F] px-4 py-16 text-[#FAFAF8] sm:px-6 sm:py-24 lg:px-10 lg:py-28"
     >
       <div className="mx-auto max-w-[1380px]">
-        {/* Giant Metallic Specular-Sweep Work Heading (00:10-00:12 in video) */}
+        {/* Giant Metallic Specular-Sweep Work Heading (base shine preserved + additive hover glint) */}
         <div className="mb-10 overflow-hidden border-b border-white/10 pb-8 text-center sm:mb-14 sm:pb-12">
-          <p
-            aria-hidden="true"
-            className={`chrome-wordmark font-display select-none whitespace-nowrap text-center text-[clamp(2.25rem,9.8vw,8.6rem)] font-bold leading-[0.9] tracking-[-0.05em] ${
-              chromeLit ? 'is-illuminated' : ''
-            }`}
-          >
-            SHIPPED WORK
-          </p>
+          <div className="flex justify-center">
+            <p
+              onPointerMove={(e) => {
+                if (prefersReducedMotion) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+                const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+                setChromeReflect({ x, y, active: true });
+              }}
+              onPointerLeave={() =>
+                setChromeReflect((prev) => ({ ...prev, active: false }))
+              }
+              className={`chrome-wordmark font-display relative inline-block cursor-default select-none whitespace-nowrap text-center text-[clamp(2.25rem,9.8vw,8.6rem)] font-bold leading-[0.9] tracking-[-0.05em] ${
+                chromeLit ? 'is-illuminated' : ''
+              }`}
+            >
+              SHIPPED WORK
+              {/* Additive metallic glint layer — only brightens hovered region, fades smoothly on leave */}
+              <span
+                aria-hidden="true"
+                style={{
+                  backgroundImage: `radial-gradient(260px circle at ${chromeReflect.x.toFixed(1)}% ${chromeReflect.y.toFixed(1)}%, #ffffff 0%, rgba(236, 242, 250, 0.85) 28%, rgba(255, 255, 255, 0) 72%)`,
+                  WebkitBackgroundClip: 'text',
+                  backgroundClip: 'text',
+                  color: 'transparent',
+                  WebkitTextStroke: '1px rgba(255, 255, 255, 0.25)',
+                  opacity: chromeReflect.active && !prefersReducedMotion ? 1 : 0,
+                  transition: chromeReflect.active
+                    ? 'opacity 180ms ease-out'
+                    : 'opacity 680ms cubic-bezier(0.2, 0, 0, 1)',
+                }}
+                className="pointer-events-none absolute inset-0 select-none"
+              >
+                SHIPPED WORK
+              </span>
+            </p>
+          </div>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-[#C7C7C1] sm:text-[15px]">
             From multi-tenant SaaS APIs to sub-100ms edge vision—engineering built to hold up under real load.
           </p>
@@ -177,32 +213,34 @@ export function ExperienceProofSection({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {onOpenAppScreen ? (
-              <button
-                type="button"
-                onClick={onOpenAppScreen}
-                className="group inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-[#FAFAF8] px-5 py-3 text-xs font-medium text-[#0F0F0F] shadow-[0_12px_28px_-14px_rgba(255,255,255,0.28)] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[#EFEEEA]"
-              >
-                <span>Open Live Ops Console</span>
-                <ArrowUpRight
-                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </button>
-            ) : (
-              <a
-                href="?view=app"
-                className="group inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#FAFAF8] px-5 py-3 text-xs font-medium text-[#0F0F0F] shadow-[0_12px_28px_-14px_rgba(255,255,255,0.28)] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[#EFEEEA]"
-              >
-                <span>Open Live Ops Console</span>
-                <ArrowUpRight
-                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </a>
-            )}
-          </div>
+          {showConsoleButton && (
+            <div className="flex flex-wrap items-center gap-3">
+              {onOpenAppScreen ? (
+                <button
+                  type="button"
+                  onClick={onOpenAppScreen}
+                  className="group inline-flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full bg-[#FAFAF8] px-5 py-3 text-xs font-medium text-[#0F0F0F] shadow-[0_12px_28px_-14px_rgba(255,255,255,0.28)] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[#EFEEEA]"
+                >
+                  <span>Open Live Ops Console</span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </button>
+              ) : (
+                <a
+                  href="?view=app"
+                  className="group inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#FAFAF8] px-5 py-3 text-xs font-medium text-[#0F0F0F] shadow-[0_12px_28px_-14px_rgba(255,255,255,0.28)] transition-transform duration-200 hover:-translate-y-0.5 hover:bg-[#EFEEEA]"
+                >
+                  <span>Open Live Ops Console</span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </a>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Key Verified Metrics Strip */}

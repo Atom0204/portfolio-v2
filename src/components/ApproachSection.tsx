@@ -46,14 +46,38 @@ const MOTION_PRESETS: MotionPreset[] = [
 export function ApproachSection() {
   const { principles } = PORTFOLIO_DATA;
   const sectionRef = useRef<HTMLElement | null>(null);
+  const stickyRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
 
+  const [stickyTop, setStickyTop] = useState<number>(96);
   const [activePresetId, setActivePresetId] = useState<string>(MOTION_PRESETS[0].id);
   const [engaged, setEngaged] = useState(false);
   const [hoverOffset, setHoverOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
   const activePreset =
     MOTION_PRESETS.find((preset) => preset.id === activePresetId) ?? MOTION_PRESETS[0];
+
+  // Keep sticky top offset low enough that the entire Live Motion & Timing Lab is visible before pinning
+  useEffect(() => {
+    const col = stickyRef.current;
+    if (!col) return;
+
+    const updateStickyTop = () => {
+      const colHeight = col.offsetHeight;
+      const vh = window.innerHeight;
+      setStickyTop(Math.min(96, vh - colHeight - 24));
+    };
+
+    updateStickyTop();
+    const observer =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updateStickyTop) : null;
+    observer?.observe(col);
+    window.addEventListener('resize', updateStickyTop);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', updateStickyTop);
+    };
+  }, []);
 
   useEffect(() => {
     const root = sectionRef.current;
@@ -113,8 +137,12 @@ export function ApproachSection() {
       className="border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-16 sm:px-6 sm:py-20 lg:px-10 lg:py-28"
     >
       <div className="mx-auto grid max-w-[1380px] grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
-        {/* Sticky Left Column */}
-        <div className="lg:col-span-5 lg:sticky lg:top-28 lg:self-start">
+        {/* Sticky Left Column — scrolls down until Timing Lab is fully in view before pinning */}
+        <div
+          ref={stickyRef}
+          style={{ top: `${stickyTop}px` }}
+          className="lg:col-span-5 lg:sticky lg:self-start"
+        >
           <div className="approach-reveal">
             <span className="font-mono-label text-xs font-medium text-[var(--color-muted)]">
               ENGINEERING APPROACH

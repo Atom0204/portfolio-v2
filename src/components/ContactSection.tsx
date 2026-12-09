@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight, Check, FileText, Mail } from 'lucide-react';
+import { ArrowUpRight, Check, Mail } from 'lucide-react';
 import { PORTFOLIO_DATA } from '../data/portfolio';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
-import { ContactWaveCanvas } from './ContactWaveCanvas';
+import PixelBlast from './PixelBlast';
 
 function GitHubIcon() {
   return (
@@ -24,11 +24,7 @@ function LinkedInIcon() {
 
 gsap.registerPlugin(ScrollTrigger);
 
-interface ContactSectionProps {
-  onSwitchView?: (mode: 'section' | 'app') => void;
-}
-
-export function ContactSection({ onSwitchView }: ContactSectionProps) {
+export function ContactSection() {
   const { profile, contact } = PORTFOLIO_DATA;
   const sectionRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -66,26 +62,6 @@ export function ContactSection({ onSwitchView }: ContactSectionProps) {
             scrollTrigger: {
               trigger: root,
               start: 'top 82%',
-              once: true,
-            },
-          }
-        );
-      }
-
-      const wordmark = root.querySelector('.footer-giant-wordmark');
-      if (wordmark) {
-        gsap.fromTo(
-          wordmark,
-          { yPercent: 68, opacity: 0.15 },
-          {
-            yPercent: 0,
-            opacity: 1,
-            duration: isMobile ? 0.6 : 0.85,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity',
-            scrollTrigger: {
-              trigger: wordmark,
-              start: 'top 95%',
               once: true,
             },
           }
@@ -153,9 +129,36 @@ export function ContactSection({ onSwitchView }: ContactSectionProps) {
         </div>
       </div>
 
-      {/* Interactive Variable-Amplitude Dot Sine Wave + Centered "Say hello" Pill */}
-      <div className="relative mt-10 sm:mt-14">
-        <ContactWaveCanvas />
+      {/* Interactive PixelBlast Region behind the Centered "Say hello" Pill */}
+      <div className="relative mt-10 h-[220px] w-full sm:mt-14 sm:h-[260px] lg:h-[300px]">
+        <PixelBlast
+          variant="square"
+          pixelSize={3}
+          color="#B497CF"
+          patternScale={2}
+          patternDensity={1}
+          softness={0.6}
+          glow={0.4}
+          twinkle={0.25}
+          drift={0.2}
+          hoverEffect="reveal"
+          enableRipples
+          edgeFade={0.25}
+          accentColor="#B497CF"
+          pixelSizeJitter={0}
+          smoothing={1}
+          speed={0.5}
+          driftAngle={30}
+          hoverRadius={140}
+          rippleSpeed={0.3}
+          rippleThickness={0.1}
+          rippleIntensityScale={1}
+          autoRipple={0}
+          tiltX={0}
+          tiltY={0}
+          intro
+          lightMode={false}
+        />
 
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <button
@@ -169,9 +172,7 @@ export function ContactSection({ onSwitchView }: ContactSectionProps) {
           >
             <span>{copied ? 'Email copied' : 'Say hello'}</span>
             <span
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-full transition-transform duration-200 group-hover:scale-105 sm:h-11 sm:w-11 ${
-                copied ? 'bg-[#0F0F0F] text-[#FAFAF8]' : 'bg-[#0F0F0F] text-[#FAFAF8]'
-              }`}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#0F0F0F] text-[#FAFAF8] transition-transform duration-200 group-hover:scale-105 sm:h-11 sm:w-11"
               aria-hidden="true"
             >
               {copied ? (
@@ -187,7 +188,7 @@ export function ContactSection({ onSwitchView }: ContactSectionProps) {
         </div>
       </div>
 
-      {/* Bottom Links & Giant Rising Footer Wordmark */}
+      {/* Bottom Contact Links */}
       <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">
         <div className="contact-rise mt-10 flex flex-col justify-between gap-6 border-t border-white/15 pt-7 sm:mt-12 sm:flex-row sm:items-center">
           <div className="flex flex-wrap gap-2.5">
@@ -220,43 +221,6 @@ export function ContactSection({ onSwitchView }: ContactSectionProps) {
               <span>LinkedIn</span>
               <ArrowUpRight className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
             </a>
-
-            <a
-              href={profile.resumeUrl}
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-xs font-medium text-[#FAFAF8] transition-colors hover:border-white/35 hover:bg-white/10"
-            >
-              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Experience &amp; Proof</span>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
-            </a>
-
-            <a
-              href="?view=section"
-              onClick={(e) => {
-                if (onSwitchView) {
-                  e.preventDefault();
-                  onSwitchView('section');
-                }
-              }}
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-xs font-medium text-[#FAFAF8] transition-colors hover:border-white/35 hover:bg-white/10"
-            >
-              <span>Standalone Section</span>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
-            </a>
-
-            <a
-              href="?view=app"
-              onClick={(e) => {
-                if (onSwitchView) {
-                  e.preventDefault();
-                  onSwitchView('app');
-                }
-              }}
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] px-4 py-2 text-xs font-medium text-[#FAFAF8] transition-colors hover:border-white/35 hover:bg-white/10"
-            >
-              <span>Ops Console Screen</span>
-              <ArrowUpRight className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
-            </a>
           </div>
 
           <div className="flex flex-col gap-1 sm:text-right">
@@ -265,15 +229,6 @@ export function ContactSection({ onSwitchView }: ContactSectionProps) {
               {contact.footerNote}
             </p>
           </div>
-        </div>
-
-        <div className="mt-10 overflow-hidden border-t border-white/10 pt-6 sm:mt-14 sm:pt-8">
-          <p
-            aria-hidden="true"
-            className="footer-giant-wordmark font-display select-none text-center text-[clamp(3.2rem,14vw,12rem)] font-bold leading-[0.84] tracking-[-0.055em] text-[#FAFAF8]"
-          >
-            {profile.brand}
-          </p>
         </div>
       </div>
     </footer>
