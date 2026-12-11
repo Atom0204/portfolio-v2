@@ -18,22 +18,21 @@ const DOT_RGB = '15, 15, 15';
 
 /**
  * Full-bleed Canvas 2D dot-and-neighbor-line grid deformed by a single Gaussian
- * gravity well (with Lissajous idle drift on first sight & touch).
+ * gravity well gliding autonomously along a smooth Lissajous curve.
  */
 export function SingularityGridCanvas({ active = true }: { active?: boolean }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const timeRef = useRef(0);
   const prefersReducedMotion = usePrefersReducedMotion();
 
-  const pointerRef = useRef<{
-    hasEnteredMouse: boolean;
+  const wellRef = useRef<{
     targetX: number;
     targetY: number;
     easedX: number;
     easedY: number;
     initialized: boolean;
   }>({
-    hasEnteredMouse: false,
     targetX: 0,
     targetY: 0,
     easedX: 0,
@@ -53,7 +52,6 @@ export function SingularityGridCanvas({ active = true }: { active?: boolean }) {
     let dpr = 1;
     let grid: GridNode[][] = [];
     let rafId = 0;
-    let t = 0;
     let lastNow = performance.now();
 
     const buildGrid = () => {
@@ -86,44 +84,32 @@ export function SingularityGridCanvas({ active = true }: { active?: boolean }) {
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      if (!pointerRef.current.initialized) {
-        const initX = (0.5 + 0.34 * Math.sin(0) * Math.cos(0)) * width;
-        const initY = (0.5 + 0.3 * Math.sin(1.1)) * height;
-        pointerRef.current.targetX = initX;
-        pointerRef.current.targetY = initY;
-        pointerRef.current.easedX = initX;
-        pointerRef.current.easedY = initY;
-        pointerRef.current.initialized = true;
+      if (!wellRef.current.initialized) {
+        const tInit = timeRef.current;
+        const initX = (0.5 + 0.34 * Math.sin(tInit * 0.7) * Math.cos(tInit * 0.23)) * width;
+        const initY = (0.5 + 0.3 * Math.sin(tInit * 0.52 + 1.1)) * height;
+        wellRef.current.targetX = initX;
+        wellRef.current.targetY = initY;
+        wellRef.current.easedX = initX;
+        wellRef.current.easedY = initY;
+        wellRef.current.initialized = true;
       }
 
       buildGrid();
     };
-
-    const onPointerEnterOrMove = (e: PointerEvent) => {
-      // On touch, keep the Lissajous drift permanently
-      if (e.pointerType === 'touch') return;
-      const rect = canvas.getBoundingClientRect();
-      pointerRef.current.hasEnteredMouse = true;
-      pointerRef.current.targetX = e.clientX - rect.left;
-      pointerRef.current.targetY = e.clientY - rect.top;
-    };
-
-    window.addEventListener('pointerenter', onPointerEnterOrMove, { passive: true });
-    window.addEventListener('pointermove', onPointerEnterOrMove, { passive: true });
 
     const draw = (now: number) => {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
 
       if (!prefersReducedMotion && active) {
-        t += dt;
+        timeRef.current += dt * 0.7;
       }
 
-      const ptr = pointerRef.current;
-      if (!ptr.hasEnteredMouse) {
-        ptr.targetX = (0.5 + 0.34 * Math.sin(t * 0.7) * Math.cos(t * 0.23)) * width;
-        ptr.targetY = (0.5 + 0.3 * Math.sin(t * 0.52 + 1.1)) * height;
-      }
+      const t = timeRef.current;
+      const ptr = wellRef.current;
+      ptr.targetX = (0.5 + 0.34 * Math.sin(t * 0.7) * Math.cos(t * 0.23)) * width;
+      ptr.targetY = (0.5 + 0.3 * Math.sin(t * 0.52 + 1.1)) * height;
 
       ptr.easedX += (ptr.targetX - ptr.easedX) * LERP_FACTOR;
       ptr.easedY += (ptr.targetY - ptr.easedY) * LERP_FACTOR;
@@ -218,13 +204,8 @@ export function SingularityGridCanvas({ active = true }: { active?: boolean }) {
     draw(performance.now());
     const ro = new ResizeObserver(resize);
     ro.observe(container);
-    if (!prefersReducedMotion && active) {
-      rafId = requestAnimationFrame(draw);
-    }
 
     return () => {
-      window.removeEventListener('pointerenter', onPointerEnterOrMove);
-      window.removeEventListener('pointermove', onPointerEnterOrMove);
       ro.disconnect();
       if (rafId) cancelAnimationFrame(rafId);
     };
