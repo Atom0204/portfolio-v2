@@ -109,13 +109,6 @@ export function ContactSection() {
           <span className="font-mono-label text-[11px] font-medium tracking-[0.16em] text-[#B8B8B2]">
             CONTACT ME
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-[11px] font-medium text-[#FAFAF8]">
-            <span
-              className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: 'var(--color-accent)' }}
-            />
-            {profile.availabilityLabel}
-          </span>
         </div>
 
         <div className="contact-rise mx-auto mt-10 max-w-2xl text-center sm:mt-12">

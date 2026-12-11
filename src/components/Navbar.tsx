@@ -99,49 +99,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
   return (
     <header className="fixed inset-x-0 top-0 z-40 px-4 pt-4 sm:px-6 lg:px-10">
       <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-3">
-        {/* Left Brand Mark + Live Availability Dot (fades neatly when scrolled pill compacts) */}
-        <a
-          href="#intro"
-          onClick={(e) => {
-            e.preventDefault();
-            onNavigate('intro');
-          }}
-          className={`group inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full border px-3.5 py-2 backdrop-blur-md transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-300 ease-out motion-reduce:transition-none ${
-            isCompactPill ? 'md:pointer-events-none md:opacity-0 md:-translate-y-1' : 'opacity-100'
-          } ${
-            isDarkBand
-              ? 'border-white/15 bg-[rgba(15,15,15,0.86)] text-[#FAFAF8] shadow-[0_10px_28px_-14px_rgba(0,0,0,0.65)] hover:border-white/30'
-              : 'border-[var(--color-border)] bg-[rgba(250,250,248,0.82)] text-[var(--color-ink)] hover:border-[var(--color-border-strong)]'
-          }`}
-        >
-          <span className="font-mono-label text-xs font-medium tracking-wider">
-            {profile.brand}
-          </span>
-          <span
-            className={`hidden h-3 w-px sm:inline-block ${
-              isDarkBand ? 'bg-white/15' : 'bg-[var(--color-border)]'
-            }`}
-            aria-hidden="true"
-          />
-          <span
-            className={`hidden items-center gap-1.5 text-[11px] font-medium sm:inline-flex ${
-              isDarkBand ? 'text-[#C7C7C1]' : 'text-[var(--color-muted)]'
-            }`}
-            title={profile.availabilityLabel}
-          >
-            <span className="relative flex h-2 w-2">
-              <span
-                className="status-dot-ring absolute inline-flex h-full w-full rounded-full"
-                style={{ backgroundColor: 'var(--color-accent)' }}
-              />
-              <span
-                className="relative inline-flex h-2 w-2 rounded-full"
-                style={{ backgroundColor: 'var(--color-accent)' }}
-              />
-            </span>
-            <span className="hidden lg:inline">{profile.availabilityLabel}</span>
-          </span>
-        </a>
+        <div className="hidden flex-1 md:block" aria-hidden="true" />
 
         {/* Center Frosted-Glass Pill Navigation — compacts to BRAND · Section on scroll, expands on hover */}
         <nav
@@ -225,7 +183,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
         </nav>
 
         {/* Right CTA + Mobile Menu Trigger */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-1 shrink-0 items-center justify-end gap-2">
           <a
             href={`mailto:${profile.email}`}
             className={`hidden shrink-0 whitespace-nowrap sm:inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[13px] font-medium transition-[transform,background-color,color,opacity] duration-200 hover:-translate-y-0.5 active:translate-y-0 motion-reduce:transition-none ${
@@ -260,14 +218,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           id="mobile-nav-drawer"
           className="mobile-drawer-enter mx-auto mt-2.5 max-w-[1380px] rounded-2xl border border-[var(--color-border)] bg-[rgba(250,250,248,0.96)] p-4 shadow-[0_20px_48px_-20px_rgba(15,15,15,0.22)] backdrop-blur-lg md:hidden"
         >
-          <div className="mb-3 flex items-center justify-between border-b border-[var(--color-border)] pb-3">
-            <span className="inline-flex items-center gap-2 text-xs font-medium text-[var(--color-muted)]">
-              <span
-                className="inline-block h-2 w-2 rounded-full"
-                style={{ backgroundColor: 'var(--color-accent)' }}
-              />
-              {profile.availabilityLabel}
-            </span>
+          <div className="mb-3 flex items-center justify-end border-b border-[var(--color-border)] pb-3">
             <span className="font-mono-label text-[11px] text-[var(--color-muted)]">NAV // 01–05</span>
           </div>
 
