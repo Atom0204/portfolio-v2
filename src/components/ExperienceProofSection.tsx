@@ -145,7 +145,7 @@ export function ExperienceProofSection({
       id="proof"
       ref={sectionRef}
       aria-labelledby="proof-heading"
-      className="contact-band bg-[#0F0F0F] px-4 py-16 text-[#FAFAF8] sm:px-6 sm:py-24 lg:px-10 lg:py-28"
+      className="contact-band relative z-20 bg-[#0F0F0F] px-4 py-16 text-[#FAFAF8] sm:px-6 sm:py-24 lg:px-10 lg:py-28"
     >
       <div className="mx-auto max-w-[1380px]">
         {/* Giant Metallic Specular-Sweep Work Heading (base shine preserved + additive hover glint) */}

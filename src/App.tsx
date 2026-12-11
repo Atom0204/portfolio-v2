@@ -275,7 +275,7 @@ export function App() {
 
             {/* Tall scroll-scrubbed pixel skyline wipe right below Hero (00:05-00:10) */}
             <PixelSectionWipe
-              fromColor="var(--color-paper)"
+              fromColor="transparent"
               toColor="var(--color-ink)"
               tileColor="var(--color-ink)"
             />

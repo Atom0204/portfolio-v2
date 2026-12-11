@@ -417,7 +417,7 @@ export function StackSection() {
     <section
       id="stack"
       ref={sectionRef}
-      className="border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-16 sm:px-6 sm:py-20 lg:px-10 lg:py-28"
+      className="relative z-20 border-t border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-16 sm:px-6 sm:py-20 lg:px-10 lg:py-28"
     >
       <div className="mx-auto max-w-[1380px]">
         {/* Header + Category Filter Controls */}

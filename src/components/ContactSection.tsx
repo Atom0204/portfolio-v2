@@ -101,7 +101,7 @@ export function ContactSection() {
     <footer
       id="contact"
       ref={sectionRef}
-      className="contact-band bg-[#0F0F0F] pt-14 pb-10 text-[#FAFAF8] sm:pt-20 sm:pb-12 lg:pt-24 lg:pb-14"
+      className="contact-band relative z-20 bg-[#0F0F0F] pt-14 pb-10 text-[#FAFAF8] sm:pt-20 sm:pb-12 lg:pt-24 lg:pb-14"
     >
       {/* Top Row: Left Eyebrow + Centered Editorial Headline */}
       <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-10">

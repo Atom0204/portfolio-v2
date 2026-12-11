@@ -82,7 +82,7 @@ export function PixelSectionWipe({
     return (
       <div
         aria-hidden="true"
-        className="h-12 w-full"
+        className="relative z-20 h-12 w-full"
         style={{ background: `linear-gradient(to bottom, ${fromColor}, ${toColor})` }}
       />
     );
@@ -92,7 +92,7 @@ export function PixelSectionWipe({
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none relative h-44 w-full overflow-hidden sm:h-60 lg:h-72"
+      className="pointer-events-none relative z-20 h-44 w-full overflow-hidden sm:h-60 lg:h-72"
       style={{
         backgroundColor: fromColor,
       }}
@@ -111,6 +111,7 @@ export function PixelSectionWipe({
             style={{
               backgroundColor: tileColor,
               transformOrigin: 'center center',
+              transform: reverse ? 'scale(1.04)' : 'scale(0)',
             }}
           />
         ))}
